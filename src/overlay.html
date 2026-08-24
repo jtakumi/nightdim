@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+<title>NightDim overlay</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    cursor: none;
+    pointer-events: none;
+    user-select: none;
+    -webkit-app-region: no-drag;
+  }
+  .layer {
+    position: fixed;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+    transition: opacity 350ms linear, background-color 350ms linear;
+  }
+  /* 暖色レイヤー。白色点を目標の色温度へ寄せる */
+  #tint { background-color: rgb(255, 140, 0); }
+  /* 減光レイヤー。純黒なので黒つぶれを保ったまま暗くできる */
+  #dim  { background-color: #000; }
+</style>
+</head>
+<body>
+  <div class="layer" id="tint"></div>
+  <div class="layer" id="dim"></div>
+  <script>
+    const tint = document.getElementById('tint');
+    const dim = document.getElementById('dim');
+
+    window.overlayApi.onApply((layers) => {
+      tint.style.backgroundColor = `rgb(${layers.tint.r}, ${layers.tint.g}, ${layers.tint.b})`;
+      tint.style.opacity = String(layers.tint.a);
+      dim.style.opacity = String(layers.dim.a);
+    });
+  </script>
+</body>
+</html>

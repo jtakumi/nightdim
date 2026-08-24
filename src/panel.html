@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:" />
+<title>NightDim</title>
+<link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <header class="titlebar">
+    <div class="titlebar-title">
+      <span class="moon">🌙</span>
+      <span>NightDim</span>
+    </div>
+    <div class="titlebar-buttons">
+      <button id="btn-minimize" title="最小化">–</button>
+      <button id="btn-close" title="閉じる（常駐は続きます）">×</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card power">
+      <div>
+        <div class="power-label" id="power-label">オフ</div>
+        <div class="power-sub" id="power-sub">画面はそのままです</div>
+      </div>
+      <button class="switch" id="switch" role="switch" aria-checked="false" aria-label="ナイトモードの切り替え">
+        <span class="knob"></span>
+      </button>
+    </section>
+
+    <section class="card">
+      <h2>プリセット</h2>
+      <div class="presets" id="presets"></div>
+    </section>
+
+    <section class="card">
+      <h2>調整</h2>
+
+      <div class="slider-row">
+        <label for="brightness">明るさ<span class="hint">OS の下限よりさらに暗くできます</span></label>
+        <output id="brightness-out">65%</output>
+      </div>
+      <input type="range" id="brightness" min="5" max="100" step="1" value="65" />
+
+      <div class="slider-row">
+        <label for="temperature">色温度<span class="hint">小さいほど暖色（オレンジ寄り）</span></label>
+        <output id="temperature-out">3400K</output>
+      </div>
+      <input type="range" id="temperature" min="1900" max="6500" step="50" value="3400" />
+
+      <div class="slider-row">
+        <label for="tint">色の効き具合<span class="hint">強いほど黒が少し明るく浮きます</span></label>
+        <output id="tint-out">65%</output>
+      </div>
+      <input type="range" id="tint" min="0" max="100" step="1" value="65" />
+    </section>
+
+    <section class="card">
+      <h2>プレビュー</h2>
+      <div class="preview" id="preview">
+        <div class="preview-content">
+          <div class="sample white">白い背景のページ</div>
+          <div class="sample black">黒い背景のアプリ</div>
+          <div class="swatches">
+            <span style="background:#e02020"></span>
+            <span style="background:#20a020"></span>
+            <span style="background:#2060e0"></span>
+            <span style="background:#808080"></span>
+          </div>
+        </div>
+        <div class="preview-layer" id="preview-tint"></div>
+        <div class="preview-layer" id="preview-dim"></div>
+      </div>
+      <p class="note" id="preview-note"></p>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>スケジュール</h2>
+        <button class="switch small" id="schedule-switch" role="switch" aria-checked="false" aria-label="スケジュールの有効化">
+          <span class="knob"></span>
+        </button>
+      </div>
+      <div class="schedule-grid">
+        <label for="schedule-start">開始</label>
+        <input type="time" id="schedule-start" value="20:00" />
+        <label for="schedule-end">終了</label>
+        <input type="time" id="schedule-end" value="06:30" />
+        <label for="schedule-fade">切替の所要時間</label>
+        <div class="fade-row">
+          <input type="range" id="schedule-fade" min="0" max="120" step="5" value="30" />
+          <output id="schedule-fade-out">30分</output>
+        </div>
+      </div>
+      <p class="note" id="schedule-note"></p>
+    </section>
+
+    <section class="card">
+      <h2>オプション</h2>
+      <label class="check"><input type="checkbox" id="open-at-login" /> ログイン時に自動起動する</label>
+      <label class="check"><input type="checkbox" id="cover-full" /> タスクバー / メニューバーも暗くする</label>
+      <p class="note">
+        キーボードショートカット：<br />
+        <kbd id="kbd-toggle"></kbd> オン / オフ<br />
+        <kbd id="kbd-brighter"></kbd> 明るく（+5%）<br />
+        <kbd id="kbd-darker"></kbd> 暗く（−5%）
+      </p>
+      <p class="warn" id="shortcut-warn" hidden></p>
+    </section>
+
+    <footer>
+      <span id="meta"></span>
+      <span class="footer-actions">
+        <button class="link" id="btn-reveal">設定ファイル</button>
+        <button class="link danger" id="btn-quit">終了</button>
+      </span>
+    </footer>
+  </main>
+
+  <script src="panel.js"></script>
+</body>
+</html>
