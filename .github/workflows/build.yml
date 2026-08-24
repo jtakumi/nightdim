@@ -21,9 +21,9 @@ jobs:
     name: 構文チェック
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -52,16 +52,16 @@ jobs:
             artifact: nightdim-macos
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
       # Electron 本体と electron-builder のダウンロードは重いのでキャッシュする
       - name: Electron のダウンロードをキャッシュ
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cache/electron
@@ -84,7 +84,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - name: 成果物をアップロード
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
           path: |
@@ -103,7 +103,7 @@ jobs:
       contents: write
     steps:
       - name: 成果物をダウンロード
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: artifacts
 
