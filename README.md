@@ -29,6 +29,25 @@ npm run dist:mac
 `dist/` に Windows は NSIS インストーラ、macOS は dmg が出力されます。
 macOS 版は `LSUIElement` 指定で Dock に出ないメニューバーアプリになります。
 
+### 自動ビルド（GitHub Actions）
+
+`.github/workflows/build.yml` が、`main` への push・PR・手動実行のたびに Windows と macOS のインストーラをビルドし、Actions の成果物として 14 日間保存します。
+
+`v` で始まるタグを push すると、さらに GitHub Release を作成してインストーラを添付します。
+
+```bash
+npm version patch && git push --follow-tags
+```
+
+出力されるファイル:
+
+| プラットフォーム | ファイル | 備考 |
+| --- | --- | --- |
+| Windows | `NightDim Setup x.y.z.exe` | NSIS インストーラ（x64、約 99MB）。Windows on ARM では x64 エミュレーションで動作します |
+| macOS | `NightDim-x.y.z.dmg` / `NightDim-x.y.z-arm64.dmg` | Intel / Apple Silicon それぞれの dmg |
+
+**コード署名はしていません。** そのため初回起動時に Windows では SmartScreen の警告が、macOS では「開発元を確認できません」という警告が出ます。署名する場合は、Windows は `CSC_LINK` / `CSC_KEY_PASSWORD`、macOS は `CSC_LINK` / `CSC_KEY_PASSWORD` / `APPLE_ID` / `APPLE_APP_SPECIFIC_PASSWORD` / `APPLE_TEAM_ID` をリポジトリの Secrets に登録し、ワークフローの `CSC_IDENTITY_AUTO_DISCOVERY: false` と `package.json` の `build.mac.identity: null` を外してください。
+
 ### アイコンを作り直す
 
 ```bash

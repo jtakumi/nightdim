@@ -1,0 +1,125 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 依存を入れずに済む軽いチェック。テストスイートがないので構文検査だけ先に回す。
+  check:
+    name: 構文チェック
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: JavaScript の構文を検査
+        run: |
+          find src scripts -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: package.json の build 設定を検証
+        run: node -e "const p=require('./package.json'); if(!p.build?.win||!p.build?.mac) throw new Error('build 設定が壊れています');"
+
+  build:
+    name: ビルド (${{ matrix.label }})
+    needs: check
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows
+            target: --win
+            artifact: nightdim-windows
+          - os: macos-latest
+            label: macOS
+            target: --mac
+            artifact: nightdim-macos
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Electron 本体と electron-builder のダウンロードは重いのでキャッシュする
+      - name: Electron のダウンロードをキャッシュ
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/electron
+            ~/.cache/electron-builder
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+          key: ${{ runner.os }}-electron-${{ hashFiles('package-lock.json') }}
+          restore-keys: ${{ runner.os }}-electron-
+
+      - name: 依存関係をインストール
+        run: npm ci
+
+      - name: インストーラをビルド
+        run: npx electron-builder ${{ matrix.target }} --publish never
+        env:
+          # 署名証明書を用意していないので、自動探索を止めて未署名でビルドする
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+          GH_TOKEN: ${{ github.token }}
+
+      - name: 成果物をアップロード
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+  # v1.2.3 のようなタグを push したときだけ、Release を作って成果物を添付する
+  release:
+    name: リリース作成
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 成果物をダウンロード
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Release を作成して添付
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          files=(artifacts/*/*.exe artifacts/*/*.dmg)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "添付できる成果物が見つかりません" >&2
+            exit 1
+          fi
+          printf '添付: %s\n' "${files[@]}"
+          gh release create "$TAG" "${files[@]}" \
+            --title "NightDim $TAG" \
+            --generate-notes

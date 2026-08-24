@@ -22,13 +22,14 @@
     "productName": "NightDim",
     "files": ["src/**/*", "assets/**/*"],
     "win": {
-      "target": ["nsis"],
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
       "icon": "assets/icon.png"
     },
     "mac": {
-      "target": ["dmg"],
+      "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }],
       "icon": "assets/icon.png",
       "category": "public.app-category.utilities",
+      "identity": null,
       "extendInfo": {
         "LSUIElement": true
       }
